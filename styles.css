@@ -1,0 +1,7 @@
+body{font-family:system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#17202a;background:#fdfaf3}
+h1{font-size:2.4rem;margin-bottom:.2rem} .badge{background:#e7f6ec;border:1px solid #2e7d4f;padding:.5rem .8rem;border-radius:.5rem}
+section{background:#fff;border:1px solid #e3dcc8;border-radius:.8rem;padding:1rem 1.2rem;margin:1rem 0}
+button{background:#146c43;color:#fff;border:0;border-radius:.5rem;padding:.5rem .9rem;cursor:pointer;margin:.2rem}
+.chips button{background:#fff;color:#146c43;border:1px solid #146c43}
+input{padding:.5rem;border:1px solid #bbb;border-radius:.5rem;margin:.2rem} label{display:block;margin:.4rem 0}
+@media(prefers-color-scheme:dark){body{background:#14181d;color:#e8e8e8}section{background:#1d232b;border-color:#333}}

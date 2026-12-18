@@ -1,0 +1,1 @@
+{"metadata":{"description":"Peer transit network, loaded and run in the caller's browser after consent.","front_man":"transit_front"},"tools":[{"function":{"description":"Answers how to reach the shop."},"instructions":"Bus 4 to Pasar stop, then a 3-minute step-free walk. First bus 06:10, last 20:40 WITA.","name":"transit_front","tools":[]}]}

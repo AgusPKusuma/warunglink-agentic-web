@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarungLink — every small shop gets an agent front door</title>
+<link rel="stylesheet" href="styles.css"></head><body>
+<header><h1>WarungLink</h1><p>Every small shop gets an <strong>agent front door</strong>: a published
+agent network any visitor — human or agent — can discover and run in their own browser.
+No app, no account, no key needed.</p>
+<p class="badge" id="status">Loading published network…</p></header>
+<main>
+<section><h2>Ask the shop agents</h2>
+<div class="chips">
+<button data-q="Do you have eggs and coffee? What is the price?">Stock &amp; prices</button>
+<button data-q="When are you open?">Opening hours</button>
+<button data-q="Is it wheelchair accessible? Do you speak English?">Accessibility</button>
+<button data-q="Do you have eggs, are you open, and which bus gets me there?">Full demo: shop + transit peer</button>
+</div>
+<form id="ask"><input id="q" size="60" placeholder="Ask in English or Indonesian…" aria-label="Question">
+<button>Run agents</button></form>
+<div id="out" aria-live="polite"></div>
+<h3>Execution trace (observable, no secrets)</h3><ol id="trace"></ol></section>
+<section><h2>Site action: reserve an item</h2>
+<p>The agent only <em>proposes</em>. The runtime shows the exact action and
+<strong>you</strong> confirm — nothing executes without your click.</p>
+<button id="reserve">Propose: reserve Eggs (10) × 1</button><div id="action"></div></section>
+<section><h2>How other agents find this shop</h2>
+<ul>
+<li><a href="agent-manifest.json">agent-manifest.json</a> — published index (name, front agent, definition)</li>
+<li><a href="warunglink.network.json">warunglink.network.json</a> — resolved data-only network (JSON = valid HOCON)</li>
+<li><a href="links.json">links.json</a> — peer bindings (transit)</li>
+<li><a href="peer/agent-manifest.json">peer/agent-manifest.json</a> — second site's manifest, loaded only after your consent</li>
+</ul>
+<p>Default inference: offline in-browser router (zero cost). Optional BYOK:
+your key stays in your browser and goes only to your chosen router — never to a peer site.</p>
+<label>Router base URL (optional BYOK) <input id="router" placeholder="https://…/v1"></label>
+<label>Model <input id="model" placeholder="model name"></label>
+<label>Key (never sent to peers) <input id="key" type="password" autocomplete="off"></label>
+</section></main>
+<script type="module" src="app.js"></script></body></html>

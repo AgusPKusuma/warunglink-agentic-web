@@ -1,0 +1,1 @@
+{"llm_router":{"note":"informational only — a peer manifest can never replace the caller's router or receive the caller's key"},"networks":[{"description":"How to reach the shop by bus.","front_man":"transit_front","hocon":"transit.network.json","name":"transit"}],"site":{"name":"Transit peer (demo second site)"},"version":1}
