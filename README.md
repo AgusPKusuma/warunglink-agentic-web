@@ -1,7 +1,6 @@
 # WarungLink — every small shop gets an agent front door
 
 Open Agentic Web Challenge entry (Cognizant / MIT NANDA / Mozilla Otari / AWS).
-Deadline: **Tue 12 Jan 2027, 00:00 WITA** (11 Jan 16:00 UTC). Fee 0 verified.
 
 A neighborhood shop publishes a data-only agent network. Any visitor — human
 or another agent — discovers it via `agent-manifest.json`, loads
