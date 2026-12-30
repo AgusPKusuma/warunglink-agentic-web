@@ -1,14 +1,22 @@
-import {validateManifest,validateNetwork,selectNetwork,resolvePeer,runNetwork,proposeReserve,confirmReserve} from './runtime.mjs';
+import {validateManifest,validateNetwork,selectNetwork,resolvePeer,runNetwork,proposeReserve,confirmReserve,parseJsonSafe} from './runtime.mjs';
 const $=s=>document.querySelector(s);
 let net=null;
+async function fetchJson(url,label){
+  const res=await fetch(url);
+  return parseJsonSafe(await res.text(),label);
+}
 async function boot(){
-  const manifest=await (await fetch('agent-manifest.json')).json();
-  const errs=validateManifest(manifest);
-  const entry=selectNetwork(manifest,'warunglink');
-  net=await (await fetch(entry.hocon)).json();
-  errs.push(...validateNetwork(net));
-  $('#status').textContent=errs.length?('Invalid: '+errs.join('; '))
-    :`✓ Published network "${entry.name}" valid · front agent ${entry.front_man} · ${net.tools.length} agents · offline router, no key`;
+  try{
+    const manifest=await fetchJson('agent-manifest.json','agent-manifest.json');
+    const errs=validateManifest(manifest);
+    const entry=selectNetwork(manifest,'warunglink');
+    net=await fetchJson(entry.hocon,entry.hocon);
+    errs.push(...validateNetwork(net));
+    $('#status').textContent=errs.length?('Invalid: '+errs.join('; '))
+      :`✓ Published network "${entry.name}" valid · front agent ${entry.front_man} · ${net.tools.length} agents · offline router, no key`;
+  }catch(e){
+    $('#status').textContent='Error: '+e.message;
+  }
 }
 async function ask(q){
   const r=runNetwork(net,q,{privateContext:{loyalty_id:'demo-private'},allowedPrivateFields:[]});
@@ -21,9 +29,16 @@ async function ask(q){
     const btn=document.createElement('button');
     btn.textContent=`Approve contacting peer origin ${peer.origin} to load network "${peer.name}"?`;
     btn.onclick=async()=>{
-      const pm=await (await fetch(peer.manifestUrl)).json();
-      const pe=selectNetwork(pm,peer.name);
-      const pnet=await (await fetch(new URL(pe.hocon,peer.base))).json();
+      let pm,pe,pnet;
+      try{
+        pm=await fetchJson(peer.manifestUrl,'peer agent-manifest.json');
+        pe=selectNetwork(pm,peer.name);
+        pnet=await fetchJson(new URL(pe.hocon,peer.base),pe.hocon);
+      }catch(e){
+        $('#out').innerHTML+=`<p>Peer error: ${e.message}</p>`;
+        btn.remove();
+        return;
+      }
       const perrs=validateNetwork(pnet);
       $('#out').innerHTML+=perrs.length?`<p>Peer invalid: ${perrs.join('; ')}</p>`
         :`<p><strong>transit_front (peer, run locally):</strong> ${pnet.tools[0].instructions}</p>

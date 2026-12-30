@@ -1,10 +1,18 @@
 // WarungLink browser runtime — MVP Profile 0.3 aligned, zero dependencies.
 // Deterministic offline router is the published default (no key, no cost).
 // Optional BYOK: caller key goes only to the caller-chosen router, never to peers.
+export const MAX_TOOLS=500;
+// Parse JSON with a handled, labelled error instead of a raw SyntaxError.
+export function parseJsonSafe(text,label='JSON'){
+  try{ return JSON.parse(text); }
+  catch(e){ throw new Error(`invalid ${label}: ${e.message}`); }
+}
 export function validateNetwork(net){
   const errors=[];
   if(!net||typeof net!=='object') return ['network is not an object'];
   if(!Array.isArray(net.tools)||!net.tools.length) errors.push('tools[] missing/empty');
+  if(Array.isArray(net.tools)&&net.tools.length>MAX_TOOLS)
+    errors.push(`too many agents: ${net.tools.length} (max ${MAX_TOOLS})`);
   const names=new Set();
   for(const t of net.tools||[]){
     if(!t.name) errors.push('agent without name');
@@ -18,12 +26,27 @@ export function validateNetwork(net){
     if(typeof ref==='string'&&!ref.includes('://')&&!ref.startsWith('peer:')&&!names.has(ref))
       errors.push(`${t.name} references unknown agent: ${ref}`);
   }
-  // cycle check on internal graph
+  // cycle check on internal graph — iterative DFS, so a deep manifest
+  // chain cannot overflow the call stack.
   const graph=new Map((net.tools||[]).map(t=>[t.name,(t.tools||[]).filter(r=>names.has(r))]));
-  const state=new Map();
-  const dfs=n=>{ if(state.get(n)===1) return true; if(state.get(n)===2) return false;
-    state.set(n,1); for(const m of graph.get(n)||[]) if(dfs(m)) return true; state.set(n,2); return false; };
-  for(const n of names) if(dfs(n)){ errors.push('composition cycle detected'); break; }
+  const state=new Map(); // 1 = on stack, 2 = done
+  let cycle=false;
+  for(const start of names){
+    if(cycle||state.get(start)===2) continue;
+    const stack=[[start,0]];
+    while(stack.length&&!cycle){
+      const [n,i]=stack[stack.length-1];
+      if(i===0){
+        if(state.get(n)===1){ cycle=true; break; }
+        if(state.get(n)===2){ stack.pop(); continue; }
+        state.set(n,1);
+      }
+      const next=graph.get(n)||[];
+      if(i<next.length){ stack[stack.length-1][1]++; stack.push([next[i],0]); }
+      else { state.set(n,2); stack.pop(); }
+    }
+  }
+  if(cycle) errors.push('composition cycle detected');
   return errors;
 }
 export function validateManifest(m){
