@@ -22,3 +22,13 @@ test('reserve action needs user confirmation',()=>{
   assert.match(confirmReserve(p,{confirmed:false}).status,/cancelled/);
   assert.ok(confirmReserve(p,{confirmed:true}).receipt);
   assert.throws(()=>proposeReserve(net,'Milk 1L',1));});
+import {parseJsonSafe,MAX_TOOLS} from '../runtime.mjs';
+test('deep manifest chain does not overflow; tool count is bounded',()=>{
+  const chain=n=>({tools:Array.from({length:n},(_,i)=>({name:'a'+i,function:{description:'x'},tools:i+1<n?['a'+(i+1)]:[]}))});
+  assert.deepEqual(validateNetwork(chain(400)),[]);
+  assert.ok(validateNetwork(chain(MAX_TOOLS+1)).some(e=>/too many agents/.test(e)));
+  const cyclic=chain(400); cyclic.tools[399].tools=['a0'];
+  assert.ok(validateNetwork(cyclic).some(e=>/cycle/.test(e)));});
+test('malformed JSON is a handled, labelled error',()=>{
+  assert.deepEqual(parseJsonSafe('{"a":1}','x.json'),{a:1});
+  assert.throws(()=>parseJsonSafe('{nope','x.json'),/invalid x\.json/);});
